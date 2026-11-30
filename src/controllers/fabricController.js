@@ -33,9 +33,13 @@ async function getById(req, res, next) {
     const fabric = await getFabricById(id);
 
     if (!fabric) {
-      return res.status(404).json({ message: "Erro ao encontrar tecido" });
+      const error = new Error('Tecido não encontrado')
+      error.statusCode = 404
+      return next(error)
     }
+
     res.status(200).json(fabric);
+
   } catch (err) {
     next(err)
   }
@@ -48,7 +52,9 @@ async function update(req, res, next) {
     const fabric = await updateFabric(id, data);
 
     if (!fabric) {
-      return res.status(404).json({ message: "Tecido nao encontrado" });
+      const error = new Error('Tecido não encontrado')
+      error.statusCode = 404
+      return next(error)
     }
     res.status(200).json(fabric);
   } catch (err) {
@@ -62,7 +68,9 @@ async function exclude(req, res, next) {
     const fabric = await deleteFabric(id);
 
     if (!fabric) {
-      return res.status(404).json({ message: "Tecido nao encontrado." });
+      const error = new Error('Tecido não encontrado')
+      error.statusCode = 404
+      return next(error)
     }
     res.status(200).json(fabric);
   } catch (err) {

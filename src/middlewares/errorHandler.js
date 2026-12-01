@@ -1,3 +1,5 @@
+import {z} from "zod"
+
 function erroHandler(err, req, res, next){
 
     console.log(err)
@@ -17,6 +19,13 @@ function erroHandler(err, req, res, next){
     if(err.name === 'ValidationError'){
         return res.status(400).json({
             message: 'Dados inválidos.'
+        })
+    }
+
+    if(err instanceof z.ZodError){
+        return res.status(400).json({
+            message: 'Dados inválidos.',
+            errors: err.issues 
         })
     }
 

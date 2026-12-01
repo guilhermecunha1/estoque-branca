@@ -6,10 +6,12 @@ import {
   deleteFabric,
 } from "../services/fabricServices.js";
 
+import fabricSchema from '../validators/fabricSchema.js'
+
 async function create(req, res, next) {
-  const data = req.body;
 
   try {
+    const data = fabricSchema.parse(req.body)
     const fabric = await createFabric(data);
     res.status(201).json(fabric);
 

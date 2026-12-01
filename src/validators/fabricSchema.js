@@ -22,10 +22,10 @@ const fabricSchema = z.strictObject({
     .min(1, 'Preencha o campo "fornecedor"'),
     
     quantity: z.number()
-    .min(0),
+    .min(0, 'Envie um valor positivo para prosseguir.'),
 
     minimumStock: z.number()
-    .min(1)
+    .min(0)
     .default(25)
 
 })

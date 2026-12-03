@@ -4,14 +4,24 @@ import {
   getFabricById,
   updateFabric,
   deleteFabric,
+  findDuplicatedFabric,
 } from "../services/fabricServices.js";
 
 import fabricSchema from '../validators/fabricSchema.js'
+import { updateFabricSchema } from "../validators/fabricSchema.js";
 
 async function create(req, res, next) {
 
   try {
     const data = fabricSchema.parse(req.body)
+    const existsFabric = await findDuplicatedFabric(data)
+
+    if(existsFabric){
+      const error = new Error('Tecido ja registrado, Por favor, verifique os dados enviados.')
+      error.statusCode = 409
+      return next(error)
+    }
+
     const fabric = await createFabric(data);
     res.status(201).json(fabric);
 
@@ -47,18 +57,21 @@ async function getById(req, res, next) {
   }
 }
 
-async function update(req, res, next) {
+async function update(req, res, next) { //Não pode modificar o quantity !
   const id = req.params.id;
-  const data = req.body;
   try {
+    const data = updateFabricSchema.parse(req.body)
+
     const fabric = await updateFabric(id, data);
 
-    if (!fabric) {
+    if (!fabric) { //!!
       const error = new Error('Tecido não encontrado')
-      error.statusCode = 404
+      error.statusCode = 409
       return next(error)
     }
+
     res.status(200).json(fabric);
+    
   } catch (err) {
     next(err)
   }

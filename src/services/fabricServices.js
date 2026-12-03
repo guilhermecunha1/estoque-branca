@@ -20,7 +20,23 @@ async function getFabricById(id) {
 }
 
 async function updateFabric(id, data) {
-    const fabric = await Fabric.findByIdAndUpdate(id, data, {new: true, runValidators: true})
+    //Puxa o tecido antigo pelo id que nao muda
+    const oldFabric = await Fabric.findById(id)
+
+    if(!oldFabric)return null
+
+    //os dados que não sao enviados, sao supridos pelos antigos
+    const updatedData = {...oldFabric.toObject(), ...data}
+    //Chama a função que verifica se ja existe um tecido igual no banco
+    const existsFabric = await findDuplicatedFabric(updatedData, id)
+    
+    if(existsFabric){
+        const error = new Error('Tecido ja registrado, Por favor, verifique os dados enviados')
+        error.statusCode = 409
+        throw error
+    }
+
+    const fabric = await Fabric.findByIdAndUpdate(id, data, {new:true, runValidators: true})
 
     return fabric
 }
@@ -31,11 +47,24 @@ async function deleteFabric(id) {
     return fabric
 }
 
+async function findDuplicatedFabric(data, id=null) {
+
+    const existsFabric = await Fabric.findOne({
+        name: data.name,
+        color: data.color,
+        supplier: data.supplier,
+        _id: {$ne: id} //Procure um tecido com id diferente do apresentado
+    })
+    
+    return existsFabric
+}
+
 export {
     createFabric,
     getAllFabrics,
     getFabricById,
     updateFabric,
     deleteFabric,
+    findDuplicatedFabric,
 
 }

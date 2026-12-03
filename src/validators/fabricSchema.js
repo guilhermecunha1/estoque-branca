@@ -31,3 +31,7 @@ const fabricSchema = z.strictObject({
 })
 
 export default fabricSchema
+//Cria o Schema para a edição usando o mesmo que cria, porém deixando opcional e omitindo a quantidade 
+export const updateFabricSchema = fabricSchema
+    .omit({quantity: true})
+    .partial()

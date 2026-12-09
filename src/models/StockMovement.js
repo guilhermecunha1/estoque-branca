@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
+import { required } from "zod/mini";
 
-const StockMovementSchema = new mongoose.Schema({
+const stockMovementSchema = new mongoose.Schema({
 
     fabric:{
         type: mongoose.Schema.Types.ObjectId,
@@ -17,9 +18,28 @@ const StockMovementSchema = new mongoose.Schema({
         type: Number,
         required: true,
         min: 1
-    }
-})
+    },
 
-const StockMovement = mongoose.model('StockMovement', StockMovementSchema)
+    fabricSnapshot: { //Copia do produto no momento que a movimentação aconteceu
+        name: {
+            type: String,
+            required: true
+        },
+
+        color: {
+            type: String,
+            required: true
+        },
+
+        supplier: {
+            type: String,
+            required: true
+        }
+
+    }
+
+}, {timestamps: true})
+
+const StockMovement = mongoose.model('StockMovement', stockMovementSchema)
 
 export default StockMovement

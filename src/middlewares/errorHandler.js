@@ -2,7 +2,7 @@ import {z} from "zod"
 
 function erroHandler(err, req, res, next){
 
-    console.log(err)
+    console.error(err) //Modificar futuramente !
 
     
     if(err.type === 'entity.parse.failed'){

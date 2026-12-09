@@ -25,6 +25,7 @@ const fabricSchema = new mongoose.Schema({
         type: Number,
         required: true,
         trim: true,
+        min: 0,
         default: 0
     },
 
@@ -37,3 +38,9 @@ const fabricSchema = new mongoose.Schema({
 
 const Fabric = mongoose.model('Fabric', fabricSchema)
 export default Fabric
+
+fabricSchema.index(
+    {name: 1, color: 1, supplier: 1},
+    {unique: true}
+    //Indice unico composto, evita erro de duplicidade de produto caso sejam criados ao mesmo tempo
+)

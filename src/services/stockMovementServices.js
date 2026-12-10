@@ -1,0 +1,75 @@
+import StockMovement from "../models/StockMovement.js";
+import Fabric from "../models/Fabric.js";
+import mongoose from "mongoose";
+
+async function registerEntry(id, quantity) {
+    
+    return await registerMovement('entry', id, quantity)
+
+}
+
+async function registerExit(id, quantity) {
+    
+    return await registerMovement('exit', id, quantity)
+
+}
+
+async function registerMovement(type, id, quantity) {
+    
+    //Inicia sessão para cuidar das transações
+    const session = await mongoose.startSession()
+    try{
+
+    session.startTransaction()
+    
+    const fabric = await Fabric.findById(id).session(session)
+
+    if(!fabric){throw new Error('Tecido não encontrado. Tente novamente mais tarde.')}
+
+    if(type === 'exit' && fabric.quantity < quantity){throw new Error('Não há estoque suficiente para a retirada.')}
+
+    if (type === 'entry') {
+        fabric.quantity += quantity
+    } else {
+        fabric.quantity -= quantity
+}
+
+    await fabric.save({session})
+
+    const fabricSnapshot = {
+        name: fabric.name,
+        color: fabric.color,
+        supplier: fabric.supplier
+    }
+
+    const [movement] = await StockMovement.create(
+        [{
+        fabric: fabric._id,
+        type,
+        quantity,
+        fabricSnapshot
+    }],
+    {session}
+    // session é passado ao mongoose como segundo argumento
+    )
+
+    await session.commitTransaction()
+    return movement
+    }
+    catch(err){
+        if (session.inTransaction()) {
+            await session.abortTransaction()
+        }
+        throw err
+    }
+
+    finally{
+
+        await session.endSession()
+    }
+}
+
+export {
+    registerEntry, 
+    registerExit
+}

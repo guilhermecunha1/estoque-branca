@@ -2,6 +2,10 @@ import StockMovement from "../models/StockMovement.js";
 import Fabric from "../models/Fabric.js";
 import mongoose from "mongoose";
 
+async function getMovements() {
+    return await StockMovement.find().sort({createdAt: -1})
+}
+
 async function registerEntry(id, quantity) {
     
     return await registerMovement('entry', id, quantity)
@@ -26,7 +30,11 @@ async function registerMovement(type, id, quantity) {
 
     if(!fabric){throw new Error('Tecido não encontrado. Tente novamente mais tarde.')}
 
-    if(type === 'exit' && fabric.quantity < quantity){throw new Error('Não há estoque suficiente para a retirada.')}
+    if(type === 'exit' && fabric.quantity < quantity){
+        const err = new Error('Estoque insuficiente para a retirada, verifique o estoque disponivel.')
+        err.statusCode = 409
+        throw err
+    }
 
     if (type === 'entry') {
         fabric.quantity += quantity
@@ -70,6 +78,8 @@ async function registerMovement(type, id, quantity) {
 }
 
 export {
+    getMovements,
     registerEntry, 
     registerExit
+
 }

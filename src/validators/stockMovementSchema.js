@@ -8,8 +8,6 @@ const stockMovementSchema = z.strictObject({
         'ID de tecido inválido.'
     ),
 
-    type: z.enum(['entry', 'exit']),
-
     quantity: z.number()
     .min(1, 'Envie um numero valido, por favor.')
 

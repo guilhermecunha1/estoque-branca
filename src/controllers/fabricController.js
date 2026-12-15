@@ -64,9 +64,9 @@ async function update(req, res, next) { //Não pode modificar o quantity !
 
     const fabric = await updateFabric(id, data);
 
-    if (!fabric) { //!!
+    if (!fabric) { 
       const error = new Error('Tecido não encontrado')
-      error.statusCode = 409
+      error.statusCode = 404
       return next(error)
     }
 

@@ -21,9 +21,6 @@ const fabricSchema = z.strictObject({
     .trim()
     .min(1, 'Preencha o campo "fornecedor"')
     .transform(capitalize),
-    
-    quantity: z.number()
-    .min(0, 'Envie um valor positivo para prosseguir.'),
 
     minimumStock: z.number()
     .min(0)
@@ -32,7 +29,9 @@ const fabricSchema = z.strictObject({
 })
 
 export default fabricSchema
-//Cria o Schema para a edição usando o mesmo que cria, porém deixando opcional e omitindo a quantidade 
-export const updateFabricSchema = fabricSchema
-    .omit({quantity: true})
-    .partial()
+//Cria a validação de update do produto
+export const updateFabricSchema = fabricSchema.partial()
+   .refine(
+        data => Object.keys(data).length > 0,
+        'Envie pelo menos um campo para atualizar.'
+    ) //Não permite envio de arrays vazios 

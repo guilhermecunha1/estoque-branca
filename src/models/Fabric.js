@@ -33,7 +33,13 @@ const fabricSchema = new mongoose.Schema({
         type: Number,
         default: 25,
         min: 0
+    },
+
+    active: {
+        type: Boolean,
+        default: true
     }
+    
 },{timestamps: true})
 
 const Fabric = mongoose.model('Fabric', fabricSchema)

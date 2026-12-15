@@ -26,7 +26,10 @@ async function registerMovement(type, id, quantity) {
 
     session.startTransaction()
     
-    const fabric = await Fabric.findById(id).session(session)
+    const fabric = await Fabric.findOne({
+        _id: id,
+        active:true
+    }).session(session)
 
     if(!fabric){throw new Error('Tecido não encontrado. Tente novamente mais tarde.')}
 

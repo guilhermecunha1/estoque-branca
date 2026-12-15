@@ -7,14 +7,17 @@ async function createFabric(data) {
 }
 
 async function getAllFabrics() {
-    const fabrics = await Fabric.find()
+    const fabrics = await Fabric.find({active: true})
 
     return fabrics
 }
 
 async function getFabricById(id) {
     
-    const fabric = await Fabric.findById(id)
+    const fabric = await Fabric.findOne({
+        _id: id,
+        active: true
+    })
 
     return fabric
 }
@@ -42,7 +45,13 @@ async function updateFabric(id, data) {
 }
 
 async function deleteFabric(id) {
-    const fabric = await Fabric.findByIdAndDelete(id)
+    const fabric = await Fabric.findById(id)
+
+    if(!fabric)return null
+
+    fabric.active = false
+
+    await fabric.save()
 
     return fabric
 }

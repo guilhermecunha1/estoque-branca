@@ -24,7 +24,10 @@ async function getFabricById(id) {
 
 async function updateFabric(id, data) {
     //Puxa o tecido antigo pelo id que nao muda
-    const oldFabric = await Fabric.findById(id)
+    const oldFabric = await Fabric.findOne({
+        _id: id,
+        active: true
+    })
 
     if(!oldFabric)return null
 

@@ -31,8 +31,12 @@ async function registerMovement(type, id, quantity) {
         active:true
     }).session(session)
 
-    if(!fabric){throw new Error('Tecido não encontrado. Tente novamente mais tarde.')}
-
+    if(!fabric){
+        const err = new Error("Tecido não econtrado, Verifique o estoque")
+        err.statusCode = 404
+        throw err
+    }
+ 
     if(type === 'exit' && fabric.quantity < quantity){
         const err = new Error('Estoque insuficiente para a retirada, verifique o estoque disponivel.')
         err.statusCode = 409

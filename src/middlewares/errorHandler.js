@@ -2,12 +2,15 @@ import {z} from "zod"
 
 function erroHandler(err, req, res, next){
 
-    console.error(err) //Modificar futuramente !
-
-    
     if(err.type === 'entity.parse.failed'){
         return res.status(400).json({
             message: 'JSON malformado. Verifique o formato enviado e tente novamente.'
+        })
+    }
+
+    if(err.code === 11000){
+        return res.status(409).json({
+            message: 'Ja existe um tecido com estes mesmos dados'
         })
     }
 

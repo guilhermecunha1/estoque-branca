@@ -19,67 +19,60 @@ async function registerExit(id, quantity) {
 }
 
 async function registerMovement(type, id, quantity) {
-    
-    //Inicia sessão para cuidar das transações
+
     const session = await mongoose.startSession()
-    try{
+    let movement
 
-    session.startTransaction()
-    
-    const fabric = await Fabric.findOne({
-        _id: id,
-        active:true
-    }).session(session)
+    try {
+        await session.withTransaction(async () => {
 
-    if(!fabric){
-        const err = new Error("Tecido não econtrado, Verifique o estoque")
-        err.statusCode = 404
-        throw err
-    }
- 
-    if(type === 'exit' && fabric.quantity < quantity){
-        const err = new Error('Estoque insuficiente para a retirada, verifique o estoque disponivel.')
-        err.statusCode = 409
-        throw err
-    }
+            const fabric = await Fabric.findOne({
+                _id: id,
+                active: true
+            }).session(session)
 
-    if (type === 'entry') {
-        fabric.quantity += quantity
-    } else {
-        fabric.quantity -= quantity
-}
+            if (!fabric) {
+                const err = new Error('Tecido não encontrado.')
+                err.statusCode = 404
+                throw err
+            }
 
-    await fabric.save({session})
+            if (type === 'exit' && fabric.quantity < quantity) {
+                const err = new Error('Estoque insuficiente para a retirada.')
+                err.statusCode = 409
+                throw err
+            }
 
-    const fabricSnapshot = {
-        name: fabric.name,
-        color: fabric.color,
-        supplier: fabric.supplier
-    }
+            if (type === 'entry') {
+                fabric.quantity += quantity
+            } else {
+                fabric.quantity -= quantity
+            }
 
-    const [movement] = await StockMovement.create(
-        [{
-        fabric: fabric._id,
-        type,
-        quantity,
-        fabricSnapshot
-    }],
-    {session}
-    // session é passado ao mongoose como segundo argumento
-    )
+            await fabric.save({ session })
 
-    await session.commitTransaction()
-    return movement
-    }
-    catch(err){
-        if (session.inTransaction()) {
-            await session.abortTransaction()
-        }
-        throw err
-    }
+            const fabricSnapshot = {
+                name: fabric.name,
+                color: fabric.color,
+                supplier: fabric.supplier
+            }
 
-    finally{
+            const [createdMovement] = await StockMovement.create(
+                [{
+                    fabric: fabric._id,
+                    type,
+                    quantity,
+                    fabricSnapshot
+                }],
+                { session }
+            )
 
+            movement = createdMovement
+        })
+
+        return movement
+
+    } finally {
         await session.endSession()
     }
 }

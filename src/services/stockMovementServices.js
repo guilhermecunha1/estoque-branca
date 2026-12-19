@@ -26,30 +26,43 @@ async function registerMovement(type, id, quantity) {
     try {
         await session.withTransaction(async () => {
 
-            const fabric = await Fabric.findOne({
+            const amount = type === "entry" ? quantity : -quantity
+
+            const filter = {
+                _id: id,
+                active: true
+            }
+
+            if(type === "exit"){
+                filter.quantity = {$gte : quantity}
+            }
+
+            const fabric = await Fabric.findOneAndUpdate(
+            filter,
+            {$inc: {quantity: amount}},
+            {new: true, session}
+            )
+
+        if(!fabric){
+
+            const exists = await Fabric.findOne({
                 _id: id,
                 active: true
             }).session(session)
-
-            if (!fabric) {
-                const err = new Error('Tecido não encontrado.')
+            
+            //Tecido nao existe
+            if(!exists){
+                const err = new Error('Tecido não encontrado, tente novamente mais tarde.')
                 err.statusCode = 404
                 throw err
             }
 
-            if (type === 'exit' && fabric.quantity < quantity) {
-                const err = new Error('Estoque insuficiente para a retirada.')
-                err.statusCode = 409
-                throw err
-            }
-
-            if (type === 'entry') {
-                fabric.quantity += quantity
-            } else {
-                fabric.quantity -= quantity
-            }
-
-            await fabric.save({ session })
+            //Estoque insuficiente
+            const err = new Error('Estoque insuficiente para realizar a retirada.')
+            err.statusCode = 409
+            throw err
+               
+    }
 
             const fabricSnapshot = {
                 name: fabric.name,

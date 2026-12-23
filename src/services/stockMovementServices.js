@@ -40,7 +40,7 @@ async function registerMovement(type, id, quantity) {
             const fabric = await Fabric.findOneAndUpdate(
             filter,
             {$inc: {quantity: amount}},
-            {new: true, session}
+            { returnDocument: 'after', session }
             )
 
         if(!fabric){

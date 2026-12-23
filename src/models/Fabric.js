@@ -31,7 +31,7 @@ const fabricSchema = new mongoose.Schema({
 
     minimumStock:{
         type: Number,
-        default: 25,
+        default: 5,
         min: 0
     },
 

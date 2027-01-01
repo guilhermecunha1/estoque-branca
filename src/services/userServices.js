@@ -17,25 +17,19 @@ async function createUser(name, email, password) {
 
   const user = await User.create({ name, email, password: hashedPassword });
 
-  const userWithoutPassword = removePassword(user);
-
-  return userWithoutPassword;
+  return removePassword(user);
 }
 
 async function editUserName(id, name) {
-  const user = await User.findOne({
-    _id: id,
-    active: true,
-  });
+  const user = await User.findOneAndUpdate(
+    { _id: id, active: true },
+    { name },
+    { new: true, runValidators: true },
+  );
 
   userExists(user);
 
-  user.name = name;
-
-  await user.save();
-
-  const userWithoutPassword = removePassword(user)
-  return userWithoutPassword
+  return removePassword(user);
 }
 //Admin
 async function editUserRole(id, role) {
@@ -47,9 +41,7 @@ async function editUserRole(id, role) {
 
   userExists(user);
 
-  const userWithoutPassword = removePassword(user);
-
-  return userWithoutPassword;
+  return removePassword(user);
 }
 
 async function editUserPassoword(id, oldPassword, newPassword) {
@@ -73,18 +65,52 @@ async function editUserPassoword(id, oldPassword, newPassword) {
   user.password = hashedNewPassoword;
   await user.save();
 
-  const userWithoutPassword = removePassword(user);
-
-  return userWithoutPassword;
+  return removePassword(user);
 }
 
-async function deactivateUser(id) {}
+async function deactivateUser(id) {
+  const user = await User.findOne({
+    _id: id,
+    active: true,
+  });
+
+  userExists(user);
+
+  user.active = false;
+
+  return removePassword(user);
+}
 
 // CONSULTAS
 
-async function getOneUser(id) {}
+async function getOneUser(id) {
+  const user = await User.findOne({
+    _id: id,
+    active: true,
+  });
 
-async function getUsers() {}
+  userExists(user);
+
+  return removePassword(user);
+}
+
+async function getUsers() {
+  const users = await User.find();
+
+  const usersWithoutPassword = users.map((user) => removePassword(user));
+
+  return usersWithoutPassword;
+}
+
+async function searchUsers(name) {
+  const users = await User.find({
+    name: { $regex: name, $options: "i" },
+  });
+
+  const usersWithoutPassword = users.map((user) => removePassword(user));
+
+  return usersWithoutPassword;
+}
 
 // DRY
 
@@ -102,4 +128,15 @@ function removePassword(user) {
   delete userWithoutPassword.password;
 
   return userWithoutPassword;
+}
+
+export{
+  createUser,
+  editUserName,
+  editUserRole,
+  editUserPassoword,
+  deactivateUser,
+  getOneUser,
+  getUsers,
+  searchUsers
 }
